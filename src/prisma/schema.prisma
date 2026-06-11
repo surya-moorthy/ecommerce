@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String    @id @default(uuid())
+  username        String    @unique
+  email           String    @unique
+  hashed_password String
+  is_active       Boolean   @default(false)
+  is_verified     Boolean   @default(false)
+  last_login      DateTime?
+  role            Role?     @relation(fields: [roleId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  roleId          String?
+
+  @@map("users")
+}
+
+model Role {
+  id    String @id @default(uuid())
+  role  String @unique @default("customer")
+  users User[]
+
+  @@map("roles")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Float
+  stock       Int      @default(0)
+  brand       String
+  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  categoryId  String
+
+  @@map("products")
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  category String @unique
+  products Product[]
+}
+
