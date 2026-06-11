@@ -33,10 +33,10 @@ model Role {
 
 model Product {
   id          String   @id @default(uuid())
-  name        String
+  name        String   @unique
   description String
   price       Float
-  stock       Int      @default(0)
+  stock       Int?     @default(0)
   brand       String
   category    Category @relation(fields: [categoryId], references: [id])
   createdAt   DateTime @default(now())
@@ -48,7 +48,6 @@ model Product {
 
 model Category {
   id       String    @id @default(uuid())
-  category String @unique
+  category String    @unique
   products Product[]
 }
-
