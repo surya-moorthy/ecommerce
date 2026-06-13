@@ -19,9 +19,10 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @default(now()) @updatedAt
   roleId          String?
+  carts           Cart[]
+  orders          Order[]
 
   @@map("users")
-  carts Cart[]
 }
 
 model Role {
@@ -33,20 +34,21 @@ model Role {
 }
 
 model Product {
-  id          String     @id @default(uuid())
-  name        String     @unique
+  id          String       @id @default(uuid())
+  name        String       @unique
   description String
   price       Float
-  stock       Int?       @default(0)
+  stock       Int?         @default(0)
   brand       String
-  is_active   Boolean    @default(true)
-  category    Category   @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @default(now()) @updatedAt
+  is_active   Boolean      @default(true)
+  category    Category     @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
   categoryId  String
+  cartItems   Cart_items[]
+  orderItems  OrderItem?
 
   @@map("products")
-  cartItems Cart_items[]
 }
 
 model Category {
@@ -78,4 +80,50 @@ model Cart_items {
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
   price     Int
+}
+
+model Address {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  full_name  String
+  Phone      String
+  line_1     String
+  line_2     String
+  city       String
+  state      String
+  pincode    String
+  country    String
+  is_default Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  orders Order[]
+}
+
+model Order {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  addressId    String   @unique
+  address      Address  @relation(fields: [addressId], references: [id])
+  status       Status   @default(PENDING)
+  total_amount BigInt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  orderItems OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String  @unique
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+enum Status {
+  CANCELLED
+  PENDING
+  COMPLETED
 }
