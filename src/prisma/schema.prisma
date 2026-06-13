@@ -21,6 +21,7 @@ model User {
   roleId          String?
 
   @@map("users")
+  carts Cart[]
 }
 
 model Role {
@@ -32,26 +33,49 @@ model Role {
 }
 
 model Product {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String     @id @default(uuid())
+  name        String     @unique
   description String
   price       Float
-  stock       Int?     @default(0)
+  stock       Int?       @default(0)
   brand       String
-  category    Category @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @updatedAt
+  is_active   Boolean    @default(true)
+  category    Category   @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @default(now()) @updatedAt
   categoryId  String
 
   @@map("products")
+  cartItems Cart_items[]
 }
 
 model Category {
-  id       String    @id @default(uuid())
-  category String    @unique
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @updatedAt
-  products Product[]
+  id        String    @id @default(uuid())
+  category  String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  products  Product[]
+
   @@map("categories")
 }
 
+model Cart {
+  id         String       @id @default(uuid())
+  userId     String       @unique
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @default(now()) @updatedAt
+  cart_items Cart_items[]
+  user       User         @relation(fields: [userId], references: [id])
+
+  @@map("cart")
+}
+
+model Cart_items {
+  id        String  @id @default(uuid())
+  cartId    String  @unique
+  cart      Cart    @relation(fields: [cartId], references: [id])
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Int
+}
