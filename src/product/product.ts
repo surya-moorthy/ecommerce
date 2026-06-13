@@ -134,7 +134,7 @@ router.get("", userMiddleware, async (req : Request<{},{},{},SearchQueryParam>, 
         },
         orderBy,
 
-        take: Number(limit) + 1,
+        take: limit ? Number(limit) + 1 : undefined,
         cursor: cursor ? {id : String(cursor)} : undefined,
         skip : cursor ? 1 : 0,
     })
@@ -144,7 +144,7 @@ router.get("", userMiddleware, async (req : Request<{},{},{},SearchQueryParam>, 
     const   nextPageId = trimmed[trimmed.length - 1]?.id;
 
     res.json({
-        trimmed,
+        products : trimmed,
         nextPageId
     })
 })
