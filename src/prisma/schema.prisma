@@ -21,6 +21,7 @@ model User {
   roleId          String?
   carts           Cart[]
   orders          Order[]
+  address         Address?
 
   @@map("users")
 }
@@ -75,7 +76,7 @@ model Cart {
 model Cart_items {
   id        String  @id @default(uuid())
   cartId    String  @unique
-  cart      Cart    @relation(fields: [cartId], references: [id])
+  cart      Cart    @relation(fields: [cartId], references: [id],onDelete: Cascade)
   productId String  @unique
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
@@ -97,6 +98,7 @@ model Address {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
 
+  user   User    @relation(fields: [userId], references: [id])
   orders Order[]
 }
 
@@ -117,13 +119,17 @@ model Order {
 model OrderItem {
   id        String  @id @default(uuid())
   orderId   String  @unique
-  order     Order   @relation(fields: [orderId], references: [id])
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String  @unique
   product   Product @relation(fields: [productId], references: [id])
+  price Int
+  quantity Int
 }
 
 enum Status {
   CANCELLED
   PENDING
   COMPLETED
+  SHIPPED
+  DELIVERED
 }
